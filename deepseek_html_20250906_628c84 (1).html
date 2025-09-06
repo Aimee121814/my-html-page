@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>五年级英语单词填空测试</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Arial Rounded MT Bold', 'Helvetica Rounded', Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            max-width: 600px;
+        }
+        
+        .quiz-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 25px;
+            max-width: 1200px;
+        }
+        
+        .card {
+            width: 350px;
+            height: 400px;
+            perspective: 1000px;
+        }
+        
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            border-radius: 20px;
+        }
+        
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+        
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .card-front {
+            background: linear-gradient(145deg, #ff9966, #ff5e62);
+            color: white;
+        }
+        
+        .card-back {
+            background: linear-gradient(145deg, #42e695, #3bb2b8);
+            color: white;
+            transform: rotateY(180deg);
+            overflow-y: auto;
+        }
+        
+        .question {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            text-align: center;
+            flex-shrink: 0;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-shrink: 0;
+        }
+        
+        .option {
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .option:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+            background: #ffffff;
+        }
+        
+        .option.selected {
+            background: #4caf50;
+            color: white;
+            box-shadow: 0 0 15px rgba(76, 175, 80, 0.5);
+        }
+        
+        .check-button {
+            margin-top: auto;
+            padding: 15px;
+            background: #4a00e0;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+        
+        .check-button:hover {
+            background: #8e2de2;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .answer {
+            font-size: 1.6rem;
+            text-align: center;
+            margin: 20px 0;
+            font-weight: bold;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        .explanation {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            text-align: justify;
+        }
+        
+        .flip-back {
+            margin-top: auto;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .flip-back:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .score-board {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 30px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            width: 350px;
+        }
+        
+        .score-board h2 {
+            color: #ff5e62;
+            margin-bottom: 15px;
+        }
+        
+        .reset-button {
+            padding: 12px 25px;
+            background: #4a00e0;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: all 0.3s;
+            margin-top: 15px;
+        }
+        
+        .reset-button:hover {
+            background: #8e2de2;
+            transform: translateY(-2px);
+        }
+        
+        .correct {
+            color: #4caf50;
+            font-weight: bold;
+        }
+        
+        .incorrect {
+            color: #f44336;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>五年级英语单词填空测试</h1>
+        <p>根据句子意思选择正确的单词填空，完成后点击"检查答案"查看解析</p>
+    </div>
+    
+    <div class="quiz-container">
+        <!-- 题目1 -->
+        <div class="card" id="card-1">
+            <div class="card-inner">
+                <div class="card-front">
+                    <div class="question">My grandfather is very ______. He is 80 years old.</div>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this, 1)">old</div>
+                        <div class="option" onclick="selectOption(this, 1)">young</div>
+                        <div class="option" onclick="selectOption(this, 1)">kind</div>
+                        <div class="option" onclick="selectOption(this, 1)">funny</div>
+                    </div>
+                    <button class="check-button" onclick="checkAnswer(1)">检查答案</button>
+                </div>
+                <div class="card-back">
+                    <div class="answer">正确答案: old</div>
+                    <div class="explanation">
+                        <p><span class="correct">解析：</span>句子中提到"他80岁了"，所以应该选择表示"年老的"单词。"old"意思是"老的；年纪大的"，符合句意。</p>
+                        <p>"young"意思是"年轻的"，与句意相反；"kind"意思是"和蔼的"，"funny"意思是"有趣的"，都不符合上下文。</p>
+                    </div>
+                    <button class="flip-back" onclick="flipBack(1)">返回题目</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 题目2 -->
+        <div class="card" id="card-2">
+            <div class="card-inner">
+                <div class="card-front">
+                    <div class="question">The baby is ______. He is only one year old.</div>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this, 2)">old</div>
+                        <div class="option" onclick="selectOption(this, 2)">young</div>
+                        <div class="option" onclick="selectOption(this, 2)">shy</div>
+                        <div class="option" onclick="selectOption(this, 2)">clever</div>
+                    </div>
+                    <button class="check-button" onclick="checkAnswer(2)">检查答案</button>
+                </div>
+                <div class="card-back">
+                    <div class="answer">正确答案: young</div>
+                    <div class="explanation">
+                        <p><span class="correct">解析：</span>句子中提到"他只有一岁"，所以应该选择表示"年轻的"单词。"young"意思是"年轻的；岁数不大的"，符合句意。</p>
+                        <p>"old"意思是"年老的"，与句意相反；"shy"意思是"害羞的"，"clever"意思是"聪明的"，都不符合上下文。</p>
+                    </div>
+                    <button class="flip-back" onclick="flipBack(2)">返回题目</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 题目3 -->
+        <div class="card" id="card-3">
+            <div class="card-inner">
+                <div class="card-front">
+                    <div class="question">The clown is ______. He makes us laugh.</div>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this, 3)">strict</div>
+                        <div class="option" onclick="selectOption(this, 3)">polite</div>
+                        <div class="option" onclick="selectOption(this, 3)">funny</div>
+                        <div class="option" onclick="selectOption(this, 3)">hard-working</div>
+                    </div>
+                    <button class="check-button" onclick="checkAnswer(3)">检查答案</button>
+                </div>
+                <div class="card-back">
+                    <div class="answer">正确答案: funny</div>
+                    <div class="explanation">
+                        <p><span class="correct">解析：</span>句子中提到"他让我们笑"，所以应该选择表示"有趣的"单词。"funny"意思是"滑稽的；可笑的"，符合句意。</p>
+                        <p>"strict"意思是"严格的"，"polite"意思是"有礼貌的"，"hard-working"意思是"工作努力的"，都不符合上下文。</p>
+                    </div>
+                    <button class="flip-back" onclick="flipBack(3)">返回题目</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 题目4 -->
+        <div class="card" id="card-4">
+            <div class="card-inner">
+                <div class="card-front">
+                    <div class="question">Our teacher is ______. She always helps us.</div>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this, 4)">strict</div>
+                        <div class="option" onclick="selectOption(this, 4)">kind</div>
+                        <div class="option" onclick="selectOption(this, 4)">shy</div>
+                        <div class="option" onclick="selectOption(this, 4)">old</div>
+                    </div>
+                    <button class="check-button" onclick="checkAnswer(4)">检查答案</button>
+                </div>
+                <div class="card-back">
+                    <div class="answer">正确答案: kind</div>
+                    <div class="explanation">
+                        <p><span class="correct">解析：</span>句子中提到"她总是帮助我们"，所以应该选择表示"和蔼的"单词。"kind"意思是"体贴的；慈祥的；宽容的"，符合句意。</p>
+                        <p>"strict"意思是"严格的"，"shy"意思是"害羞的"，"old"意思是"年老的"，都不符合上下文。</p>
+                    </div>
+                    <button class="flip-back" onclick="flipBack(4)">返回题目</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 题目5 -->
+        <div class="card" id="card-5">
+            <div class="card-inner">
+                <div class="card-front">
+                    <div class="question">The teacher is ______. We must follow the rules in her class.</div>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this, 5)">strict</div>
+                        <div class="option" onclick="selectOption(this, 5)">polite</div>
+                        <div class="option" onclick="selectOption(this, 5)">funny</div>
+                        <div class="option" onclick="selectOption(this, 5)">young</div>
+                    </div>
+                    <button class="check-button" onclick="checkAnswer(5)">检查答案</button>
+                </div>
+                <div class="card-back">
+                    <div class="answer">正确答案: strict</div>
+                    <div class="explanation">
+                        <p><span class="correct">解析：</span>句子中提到"我们必须遵守课堂规则"，所以应该选择表示"严格的"单词。"strict"意思是"要求严格的；严厉的"，符合句意。</p>
+                        <p>"polite"意思是"有礼貌的"，"funny"意思是"有趣的"，"young"意思是"年轻的"，都不符合上下文。</p>
+                    </div>
+                    <button class="flip-back" onclick="flipBack(5)">返回题目</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="score-board">
+        <h2>完成进度: <span id="progress">0</span>/5</h2>
+        <p>已答对: <span id="correct-count">0</span>题 | 已答错: <span id="incorrect-count">0</span>题</p>
+        <button class="reset-button" onclick="resetAll()">重置所有题目</button>
+    </div>
+
+    <script>
+        let selectedOptions = {};
+        let answered = {};
+        let correctAnswers = {
+            1: "old",
+            2: "young",
+            3: "funny",
+            4: "kind",
+            5: "strict"
+        };
+        let correctCount = 0;
+        let incorrectCount = 0;
+        
+        function selectOption(optionElement, questionId) {
+            // 移除同一题目中其他选项的选中状态
+            const card = document.getElementById(`card-${questionId}`);
+            const options = card.querySelectorAll('.option');
+            options.forEach(opt => opt.classList.remove('selected'));
+            
+            // 选中当前选项
+            optionElement.classList.add('selected');
+            selectedOptions[questionId] = optionElement.textContent;
+        }
+        
+        function checkAnswer(questionId) {
+            if (!selectedOptions[questionId]) {
+                alert('请先选择一个答案！');
+                return;
+            }
+            
+            if (!answered[questionId]) {
+                if (selectedOptions[questionId] === correctAnswers[questionId]) {
+                    correctCount++;
+                } else {
+                    incorrectCount++;
+                }
+                answered[questionId] = true;
+                updateProgress();
+            }
+            
+            // 翻转卡片显示答案
+            const card = document.getElementById(`card-${questionId}`);
+            card.classList.add('flipped');
+        }
+        
+        function flipBack(questionId) {
+            const card = document.getElementById(`card-${questionId}`);
+            card.classList.remove('flipped');
+        }
+        
+        function updateProgress() {
+            document.getElementById('progress').textContent = Object.keys(answered).length;
+            document.getElementById('correct-count').textContent = correctCount;
+            document.getElementById('incorrect-count').textContent = incorrectCount;
+        }
+        
+        function resetAll() {
+            // 重置所有选择
+            selectedOptions = {};
+            answered = {};
+            correctCount = 0;
+            incorrectCount = 0;
+            
+            // 更新进度显示
+            updateProgress();
+            
+            // 移除所有选项的选中状态并翻回正面
+            for (let i = 1; i <= 5; i++) {
+                const card = document.getElementById(`card-${i}`);
+                card.classList.remove('flipped');
+                
+                const options = card.querySelectorAll('.option');
+                options.forEach(opt => opt.classList.remove('selected'));
+            }
+        }
+    </script>
+</body>
+</html>
